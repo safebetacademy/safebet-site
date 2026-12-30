@@ -85,10 +85,26 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 .sim .s-exc b{display:block;font-size:17px}
 .sim .s-exc small{display:block;font-size:14px;color:#D9CCFF;line-height:1.4}
 .sim .s-go{margin-inline-start:auto;font-size:30px;font-weight:900;color:var(--c);line-height:1}
+.sim{padding:8px 0}
+.sim .s-bar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-height:44px}
+.sim .s-tt{font-family:'Suez One',serif;font-weight:400;font-size:18px}
+.sim .s-mini{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:rgba(255,255,255,.08);border:1px solid var(--c);border-radius:20px;padding:2px 10px}
+.sim .s-mini b{font-weight:900;direction:ltr}
+.sim .s-mini.s-x{background:rgba(224,49,58,.25)}
+.sim .s-bar .s-prog{font-size:13px}
+.sim button.s-open{margin-inline-start:auto;padding:5px 14px;font-size:14px}
+.sim .s-full{display:none;padding-top:6px;padding-bottom:10px}
+.sim .s-full.s-open2{display:block}
+.sim .s-live{margin:0}
+@media(max-width:560px){.sim .s-tt{font-size:15px}.sim .s-mini{font-size:12px}}
 @media(max-width:560px){.sim .s-cards{grid-template-columns:1fr}.sim .s-card{padding:10px 14px}}
 </style>
-<section class="sim" id="sim" aria-live="polite"><div class="wrap">
-<div class="s-top"><h2><span class="s-live"><i></i>חי</span>סימולציה: מרטינגייל נגד פיבונאצ'י</h2><div class="s-prog" id="simProg"></div></div>
+<section class="sim" id="sim" aria-live="polite"><div class="wrap s-bar">
+<span class="s-live"><i></i>חי</span><b class="s-tt">סימולציה: מרטינגייל נגד פיבונאצ'י</b>
+<span class="s-mini" id="simMiniM" style="--c:#FF5C8A"></span><span class="s-mini" id="simMiniF" style="--c:#2EC4B6"></span>
+<span class="s-prog" id="simProg"></span>
+<button type="button" class="s-open" id="simOpen" aria-expanded="false">פרטים ▾</button>
+</div><div class="wrap s-full" id="simFull">
 <div class="s-cards">
 <div class="s-card" id="simM"></div>
 <div class="s-card" id="simF"></div>
@@ -125,9 +141,10 @@ function chart(m,f){const W=640,H=200,P=14,all=[...m.path,...f.path,START],mx=Ma
  const x=i=>P+(W-2*P)*i/n,y=v=>H-P-(H-2*P)*(v-mn)/(mx-mn);
  const pl=(p,c)=>`<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${p.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+p.map((v,i)=>i?`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"/>`:'').join('');
  document.getElementById('simChart').innerHTML=`<line x1="${P}" x2="${W-P}" y1="${y(START)}" y2="${y(START)}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="6 6"/>`+pl(m.path,'#FF5C8A')+pl(f.path,'#2EC4B6')}
+function mini(id,nm,s){const e=document.getElementById(id);e.className='s-mini'+(s.dead?' s-x':'');e.innerHTML=`${nm} <b>${fmt(s.bank)}</b>${s.dead?' ❌':''}`}
 function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simProg').textContent=n?`משחק ${n} מתוך ${G.length}`:'מתחילה ביום שישי 1.1 ב-14:59';
- card(document.getElementById('simM'),'מרטינגייל',m,n);card(document.getElementById('simF'),"פיבונאצ'י",f,n);
+ card(document.getElementById('simM'),'מרטינגייל',m,n);mini('simMiniM','מרטינגייל',m);mini('simMiniF',"פיבונאצ'י",f);card(document.getElementById('simF'),"פיבונאצ'י",f,n);
  document.getElementById('simLast').textContent=n?`משחק אחרון: ${G[n-1][1]} · הימור על ${G[n-1][2]} (${G[n-1][3].toFixed(2)}) · ${res[n-1]?'ניצחון ✅':'הפסד ❌'}`:`${G.length} משחקים · קופה של 2,000 ₪ לכל שיטה · משחק ראשון: ${G[0][1]}`;
  document.getElementById('simNext').innerHTML=n<G.length?`<b>⏭ המשחק הבא:</b> ${G[n][1]} · ${G[n][0]} · הימור על ${G[n][2]} (${G[n][3].toFixed(2)})`:'<b>🏁 הסימולציה הסתיימה</b>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
@@ -135,9 +152,11 @@ function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  chart(m,f)}
 function load(){fetch('sim.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>render(parse(t))).catch(()=>render([]))}
 document.getElementById('simBtn').addEventListener('click',e=>{const o=document.getElementById('simMore').classList.toggle('s-open');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'סגירת הטבלה ▴':'לטבלה המלאה ▾'});
+document.getElementById('simOpen').addEventListener('click',e=>{const o=document.getElementById('simFull').classList.toggle('s-open2');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'סגירה ▴':'פרטים ▾'});
 render([]);load();setInterval(load,60000);
 })();
 </script>
+
 
 
 
