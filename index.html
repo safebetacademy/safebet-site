@@ -144,12 +144,12 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 <div class="s-chart"><svg id="simChart" viewBox="0 0 640 200" width="100%" style="display:block;max-height:230px;margin:0 auto" role="img" aria-label="גרף הקופות לאורך הסימולציה"></svg>
 <div class="s-leg"><span><b style="background:#FF5C8A"></b>מרטינגייל</span><span><b style="background:#2EC4B6"></b>פיבונאצ'י</span><span style="opacity:.7"><b style="background:#fff;opacity:.5"></b>קופה התחלתית</span></div></div>
 <div class="s-tw"><table><thead><tr><th>#</th><th>מתי</th><th>הימור על</th><th>יחס</th><th>תוצאה</th><th>מרטינגייל: הימור</th><th>מרטינגייל: קופה</th><th>פיבונאצ'י: הימור</th><th>פיבונאצ'י: קופה</th></tr></thead><tbody id="simRows"></tbody></table></div>
-<div class="s-note">קופה של 2,000 ₪ והימור בסיס של 100 ₪ לכל שיטה. אם אין מספיק כסף להימור הבא, מהמרים על כל מה שנשאר; הפסד מרוקן את הקופה. ההימור נבחר לפי היחס בלבד (הקרוב ביותר ל-2.00 מלמעלה), והיחסים ננעלו מראש. סימולציה על הנייר, ללא כסף אמיתי. התוכן לימודי בלבד ואינו מהווה המלצת הימור.</div>
+<div class="s-note">קופה של 4,000 ₪ והימור בסיס של 100 ₪ לכל שיטה. אם אין מספיק כסף להימור הבא, מהמרים על כל מה שנשאר; הפסד מרוקן את הקופה. ההימור נבחר לפי היחס בלבד (הקרוב ביותר ל-2.00 מלמעלה), והיחסים ננעלו מראש. סימולציה על הנייר, ללא כסף אמיתי. התוכן לימודי בלבד ואינו מהווה המלצת הימור.</div>
 </div>
 </div></section>
 <script>
 (function(){
-const START=2000,BASE=100;
+const START=4000,BASE=100;
 const G=[["ו' 14:59","הפועל כפר סבא – מכבי הרצליה","הפועל כפר סבא",2.05],["ו' 14:59","הפועל רעננה – הפועל עפולה","הפועל רעננה",2.05],["ו' 16:59","דרבי קאונטי – בלקבורן","דרבי קאונטי",2.00],["ו' 16:59","ווטפורד – קווינס פארק ריינג'רס","קווינס פארק ריינג'רס",2.00],["ש' 14:29","דנדי – דנדי יונייטד","דנדי יונייטד",2.00],["ש' 15:59","טורינו – ונציה","טורינו",2.20],["ש' 16:59","פאלקירק – היברניאן","היברניאן",2.00],["ש' 17:14","לבאנטה – ולנסיה","לבאנטה",2.45],["ש' 17:59","ברסט – מארסיי","מארסיי",2.40],["ש' 17:59","הפועל ירושלים – עירוני טבריה","הפועל ירושלים",2.20],["ש' 19:29","בורנמות' – אסטון וילה","בורנמות'",2.15],["ש' 19:59","דנקירק – בולון","דנקירק",2.05],["ש' 19:59","דיז'ון – נאנט","נאנט",2.15],["ש' 19:59","גרנובל – סושו","גרנובל",2.10],["ש' 19:59","רודז אביירון – רד סטאר 93","רודז אביירון",2.20],["ש' 21:59","גרנאדה – אלמריה","גרנאדה",2.15],["א' 15:59","אודינזה – אטאלנטה","אטאלנטה",2.00],["א' 17:14","קאדיס – אלבסטה","קאדיס",2.20],["א' 17:29","מוריירנסה – אקדמיקה ויסו","מוריירנסה",2.20],["א' 19:29","מלאגה – אלצ'ה","מלאגה",2.40]];
 const fib=n=>{let a=1,b=1;for(let i=2;i<n;i++)[a,b]=[b,a+b];return n<=2?1:b};
 const fmt=n=>Math.round(n).toLocaleString('he-IL')+' ₪';
@@ -172,7 +172,7 @@ function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simProg').textContent=n?`${n}/${G.length}`:'מתחילה בשישי 15:00';
  RES=res;sb('sbM','מרטינגייל',m,n>=G.length);sb('sbF',"פיבונאצ'י",f,n>=G.length);document.getElementById('simDots').innerHTML=G.map((g,i)=>`<i class="${i<n?(res[i]?'dw':'dl'):''}" title="${i+1}. ${g[2]}"></i>`).join('');
    const gm=(lbl,g,extra)=>`<div class="s-gl">${lbl}</div><div class="s-gt">${g[1]}</div><div class="s-gp"><span>${g[0]}</span><span>הימור על ${g[2]}</span><span class="s-od">${g[3].toFixed(2)}</span>${extra||''}</div>`;
- document.getElementById('simLast').innerHTML=n?gm('המשחק האחרון',G[n-1],res[n-1]?'<span class="s-rs s-rw">ניצחון ✓</span>':'<span class="s-rs s-rl">הפסד ✗</span>'):`<div class="s-gl">הסימולציה</div><div class="s-gt">${G.length} משחקים · 2,000 ₪ לכל שיטה</div><div class="s-gp"><span>הימור בסיס 100 ₪</span><span>יחסים <span style="direction:ltr;display:inline-block">2.00–2.50</span></span></div>`;
+ document.getElementById('simLast').innerHTML=n?gm('המשחק האחרון',G[n-1],res[n-1]?'<span class="s-rs s-rw">ניצחון ✓</span>':'<span class="s-rs s-rl">הפסד ✗</span>'):`<div class="s-gl">הסימולציה</div><div class="s-gt">${G.length} משחקים · 4,000 ₪ לכל שיטה</div><div class="s-gp"><span>הימור בסיס 100 ₪</span><span>יחסים <span style="direction:ltr;display:inline-block">2.00–2.50</span></span></div>`;
  document.getElementById('simNext').innerHTML=n<G.length?gm(n?'המשחק הבא':'המשחק הראשון',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
   return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[2]}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'התרוקנה':fmt(mr.bet)+(mr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'התרוקנה':fmt(fr.bet)+(fr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
@@ -183,6 +183,7 @@ document.getElementById('simOpen').addEventListener('click',e=>{const o=document
 render([]);load();setInterval(load,60000);
 })();
 </script>
+
 
 
 
