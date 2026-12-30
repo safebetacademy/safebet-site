@@ -62,6 +62,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 .sim .s-up{color:#7CF0A9}.sim .s-dn{color:#FF8A8A}
 .sim .s-card.s-dead{border-color:#FF8A8A;background:rgba(224,49,58,.18)}
 .sim .s-last{margin-top:10px;font-size:15px;color:#E6DEFF}
+.sim .s-next{margin-top:6px;font-size:15px;color:#fff;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.45);border-radius:12px;padding:6px 12px;display:inline-block}.sim .s-next b{color:var(--y)}
 .sim .s-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .sim button,.sim .s-lnk{background:var(--y);color:var(--deep);border:0;border-radius:30px;padding:8px 18px;font-weight:900;cursor:pointer;text-decoration:none;font-size:15px}
 .sim .s-lnk{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)}
@@ -92,10 +93,10 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 <div class="s-card" id="simM"></div>
 <div class="s-card" id="simF"></div>
 </div>
-<div class="s-last" id="simLast"></div>
+<div class="s-last" id="simLast"></div><div class="s-next" id="simNext"></div>
 <div class="s-cards s-ex">
-<a class="s-exc" href="#post-4" style="--c:#FF5C8A"><span class="s-ico">×2</span><span><b>מה זו שיטת מרטינגייל?</b><small>מכפילים את ההימור אחרי כל הפסד, וחוזרים לבסיס אחרי זכייה</small></span><span class="s-go">‹</span></a>
-<a class="s-exc" href="#post-19" style="--c:#2EC4B6"><span class="s-ico">1·1·2·3</span><span><b>מה זו שיטת פיבונאצ'י?</b><small>עולים שלב בסדרה אחרי הפסד, ויורדים שני שלבים אחרי זכייה</small></span><span class="s-go">‹</span></a>
+<a class="s-exc" href="#post-4" style="--c:#FF5C8A"><span class="s-ico">×2</span><span><b>מה זו שיטת מרטינגייל?</b><small>מכפילים את ההימור אחרי כל הפסד, וחוזרים לבסיס אחרי זכייה</small></span><span class="s-go">›</span></a>
+<a class="s-exc" href="#post-19" style="--c:#2EC4B6"><span class="s-ico">1·1·2·3</span><span><b>מה זו שיטת פיבונאצ'י?</b><small>עולים שלב בסדרה אחרי הפסד, ויורדים שני שלבים אחרי זכייה</small></span><span class="s-go">›</span></a>
 </div>
 <div class="s-btns"><button type="button" id="simBtn" aria-expanded="false">לטבלה המלאה ▾</button></div>
 <div class="s-more" id="simMore">
@@ -128,6 +129,7 @@ function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simProg').textContent=n?`משחק ${n} מתוך ${G.length}`:'מתחילה ביום שישי 1.1 ב-14:59';
  card(document.getElementById('simM'),'מרטינגייל',m,n);card(document.getElementById('simF'),"פיבונאצ'י",f,n);
  document.getElementById('simLast').textContent=n?`משחק אחרון: ${G[n-1][1]} · הימור על ${G[n-1][2]} (${G[n-1][3].toFixed(2)}) · ${res[n-1]?'ניצחון ✅':'הפסד ❌'}`:`21 משחקים · קופה של 2,000 ₪ לכל שיטה · משחק ראשון: ${G[0][1]}`;
+ document.getElementById('simNext').innerHTML=n<G.length?`<b>⏭ המשחק הבא:</b> ${G[n][1]} · ${G[n][0]} · הימור על ${G[n][2]} (${G[n][3].toFixed(2)})`:'<b>🏁 הסימולציה הסתיימה</b>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
   return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[2]}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'נתקעה':fmt(mr.bet)):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'נתקעה':fmt(fr.bet)):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
  chart(m,f)}
