@@ -113,12 +113,24 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 .sim .s-gp{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:#E6DEFF}
 .sim .s-od{background:#fff;color:#1B0F3A;font-weight:900;border-radius:8px;padding:0 8px;direction:ltr}
 .sim .s-rs{font-weight:900;border-radius:8px;padding:0 8px}.sim .s-rw{background:#7CF0A9;color:#06352B}.sim .s-rl{background:#FF8A8A;color:#3A0A14}
+.sim table.s-sb{width:auto;border-collapse:collapse;font-size:14px;min-width:0;background:rgba(0,0,0,.2);border-radius:12px;overflow:hidden}
+.sim .s-sb th,.sim .s-sb td{padding:3px 10px;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap;text-align:center}
+.sim .s-sb thead th{font-size:12px;color:#CFC4F2;background:none;padding-top:2px;padding-bottom:2px}
+.sim .s-sb tbody th{text-align:right;font-weight:900;color:var(--c);background:none}
+.sim .s-sb tbody tr:last-child th,.sim .s-sb tbody tr:last-child td{border-bottom:0}
+.sim .s-sb td b{font-weight:900}.sim .s-sb small{font-weight:700;font-size:12px;direction:ltr;display:inline-block}
+.sim .s-sb tr.s-x{background:rgba(224,49,58,.22)}
+.sim .s-dots{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sim #simDots{display:grid;grid-template-columns:repeat(10,10px);gap:4px}
+.sim #simDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.sim #simDots i.dw{background:#7CF0A9}.sim #simDots i.dl{background:#FF6B6B}
+@media(max-width:560px){.sim table.s-sb{width:100%}.sim .s-sb th,.sim .s-sb td{padding:3px 6px}}
 @media(max-width:560px){.sim .s-cards{grid-template-columns:1fr}.sim .s-card{padding:10px 14px}}
 </style>
 <section class="sim" id="sim" aria-live="polite"><div class="wrap s-bar">
 <span class="s-live"><i></i>סימולציה חיה</span><b class="s-tt">מרטינגייל נגד פיבונאצ'י</b>
-<span class="s-mini" id="simMiniM" style="--c:#FF5C8A"></span><span class="s-mini" id="simMiniF" style="--c:#2EC4B6"></span>
-<span class="s-prog" id="simProg"></span>
+<table class="s-sb" aria-label="מצב השיטות"><thead><tr><th></th><th title="זכיות">✓</th><th title="הפסדים">✗</th><th>קופה</th><th>הימור הבא</th></tr></thead><tbody><tr id="sbM" style="--c:#FF5C8A"></tr><tr id="sbF" style="--c:#2EC4B6"></tr></tbody></table>
+<div class="s-dots"><div id="simDots"></div><span class="s-prog" id="simProg"></span></div>
 <button type="button" class="s-open" id="simOpen" aria-expanded="false">פרטים ▾</button>
 </div><div class="wrap s-full" id="simFull">
 <div class="s-cards s-gms"><div class="s-gm" id="simLast"></div><div class="s-gm s-nx" id="simNext"></div></div>
@@ -153,10 +165,11 @@ function chart(m,f){const W=640,H=200,P=14,all=[...m.path,...f.path,START],mx=Ma
  const x=i=>P+(W-2*P)*i/n,y=v=>H-P-(H-2*P)*(v-mn)/(mx-mn);
  const pl=(p,c)=>`<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${p.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+p.map((v,i)=>i?`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"/>`:'').join('');
  document.getElementById('simChart').innerHTML=`<line x1="${P}" x2="${W-P}" y1="${y(START)}" y2="${y(START)}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="6 6"/>`+pl(m.path,'#FF5C8A')+pl(f.path,'#2EC4B6')}
-function mini(id,nm,s,done){const e=document.getElementById(id);e.className='s-mini'+(s.dead?' s-x':'');e.innerHTML=`${nm} <b>${fmt(s.bank)}</b>`+(s.dead?' <i>נתקעה ❌</i>':done?'':` <i>· הימור הבא ${fmt(s.bet)}</i>`)}
+function sb(id,nm,s,done){const w=s.rows.filter((r,i)=>r.bet!==null&&RES[i]).length,l=s.rows.filter((r,i)=>r.bet!==null&&!RES[i]).length,d=s.bank-START;document.getElementById(id).className=s.dead?'s-x':'';document.getElementById(id).innerHTML=`<th>${nm}</th><td class="s-w">${w}</td><td class="s-l">${l}</td><td><b>${fmt(s.bank)}</b> ${d?`<small class="${d>0?'s-up':'s-dn'}">${d>0?'+':''}${Math.round(d).toLocaleString('he-IL')}</small>`:''}</td><td>${s.dead?'נתקעה ❌':done?'–':fmt(s.bet)}</td>`}
+let RES=[];
 function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
- document.getElementById('simProg').textContent=n?`משחק ${n} מתוך ${G.length}`:'מתחילה בשישי 15:00';
- mini('simMiniM','מרטינגייל',m,n>=G.length);mini('simMiniF',"פיבונאצ'י",f,n>=G.length);
+ document.getElementById('simProg').textContent=n?`${n}/${G.length}`:'מתחילה בשישי 15:00';
+ RES=res;sb('sbM','מרטינגייל',m,n>=G.length);sb('sbF',"פיבונאצ'י",f,n>=G.length);document.getElementById('simDots').innerHTML=G.map((g,i)=>`<i class="${i<n?(res[i]?'dw':'dl'):''}" title="${i+1}. ${g[2]}"></i>`).join('');
    const gm=(lbl,g,extra)=>`<div class="s-gl">${lbl}</div><div class="s-gt">${g[1]}</div><div class="s-gp"><span>${g[0]}</span><span>הימור על ${g[2]}</span><span class="s-od">${g[3].toFixed(2)}</span>${extra||''}</div>`;
  document.getElementById('simLast').innerHTML=n?gm('המשחק האחרון',G[n-1],res[n-1]?'<span class="s-rs s-rw">ניצחון ✓</span>':'<span class="s-rs s-rl">הפסד ✗</span>'):`<div class="s-gl">הסימולציה</div><div class="s-gt">${G.length} משחקים · 2,000 ₪ לכל שיטה</div><div class="s-gp"><span>הימור בסיס 100 ₪</span><span>יחסים <span style="direction:ltr;display:inline-block">2.00–2.50</span></span></div>`;
  document.getElementById('simNext').innerHTML=n<G.length?gm(n?'המשחק הבא':'המשחק הראשון',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
@@ -169,6 +182,9 @@ document.getElementById('simOpen').addEventListener('click',e=>{const o=document
 render([]);load();setInterval(load,60000);
 })();
 </script>
+
+
+
 
 
 
