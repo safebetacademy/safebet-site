@@ -122,6 +122,8 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 .sim .s-sb td b{font-weight:900}.sim .s-sb small{font-weight:700;font-size:12px;direction:ltr;display:inline-block}
 .sim .s-ai{background:#FFD23F;color:#1B0F3A;border-radius:6px;padding:0 5px;font-weight:900;font-size:11px}
 .sim .s-sb tr.s-x{background:rgba(224,49,58,.22)}
+.sim .s-what{flex-basis:100%;margin:2px 0 4px;font-size:16px;line-height:1.45;color:#EDE7FF}.sim .s-what b{color:#fff}
+.sim .s-sb td.s-bk{color:var(--y);font-weight:900;font-size:16px}.sim .s-wl{font-size:13px;font-weight:700;color:#CFC4F2;min-height:0}.sim .s-wl:empty{display:none}
 .sim .s-dots{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sim #simDots{display:grid;grid-template-columns:repeat(10,10px);gap:4px}
 .sim #simDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
@@ -131,9 +133,11 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 </style>
 <section class="sim" id="sim" aria-live="polite"><div class="wrap s-bar">
 <span class="s-live"><i></i>סימולציה בלייב</span><b class="s-tt">מרטינגייל נגד פיבונאצ'י</b>
-<table class="s-sb" aria-label="מצב השיטות"><thead><tr><th></th><th title="זכיות">✓</th><th title="הפסדים">✗</th><th>קופה (מ-4,000)</th><th>הימור הבא</th></tr></thead><tbody><tr id="sbM" style="--c:#FF5C8A"></tr><tr id="sbF" style="--c:#2EC4B6"></tr></tbody></table>
-<div class="s-dots"><div id="simDots"></div><span class="s-prog" id="simProg"></span></div>
+<table class="s-sb" aria-label="מצב השיטות"><thead><tr><th></th><th>קופה</th><th>הימור הבא</th></tr></thead><tbody><tr id="sbM" style="--c:#FF5C8A"></tr><tr id="sbF" style="--c:#2EC4B6"></tr></tbody></table>
+<div class="s-dots"><div id="simDots"></div><span class="s-prog" id="simProg"></span><span class="s-wl" id="simWL"></span></div>
 <button type="button" class="s-open" id="simOpen" aria-expanded="false">לטבלת המשחקים ▾</button>
+
+<p class="s-what"><b>מה קורה כאן?</b> שתי שיטות הימור מתמודדות על אותם 20 משחקים. כל אחת התחילה עם 4,000 ₪ על הנייר, בלי כסף אמיתי. מי תסיים עם יותר?</p>
 </div><div class="wrap s-full" id="simFull">
 <p id="simSum" style="margin:4px 0 10px;font-weight:700;font-size:16px" hidden></p>
 <div class="s-tw"><table><thead><tr><th>#</th><th>מתי</th><th>משחק (בצהוב: ההימור)</th><th>יחס</th><th>תוצאה</th><th>מרטינגייל: הימור</th><th>מרטינגייל: קופה</th><th>פיבונאצ'י: הימור</th><th>פיבונאצ'י: קופה</th></tr></thead><tbody id="simRows"></tbody></table></div>
@@ -168,11 +172,10 @@ function chart(m,f){const W=640,H=200,P=14,all=[...m.path,...f.path,START],mx=Ma
  const x=i=>P+(W-2*P)*i/n,y=v=>H-P-(H-2*P)*(v-mn)/(mx-mn);
  const pl=(p,c)=>`<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${p.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+p.map((v,i)=>i?`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"/>`:'').join('');
  document.getElementById('simChart').innerHTML=`<line x1="${P}" x2="${W-P}" y1="${y(START)}" y2="${y(START)}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="6 6"/>`+pl(m.path,'#FF5C8A')+pl(f.path,'#2EC4B6')}
-function sb(id,nm,s,done){const w=s.rows.filter((r,i)=>r.bet!==null&&RES[i]).length,l=s.rows.filter((r,i)=>r.bet!==null&&!RES[i]).length,d=s.bank-START;document.getElementById(id).className=s.dead?'s-x':'';document.getElementById(id).innerHTML=`<th>${nm}</th><td class="s-w">${w}</td><td class="s-l">${l}</td><td style="white-space:nowrap"><b${d?` style="color:${d>0?'#7CF0A0':'#FF8A8A'}"`:''}>${fmt(s.bank)}${d?` <span aria-label="${d>0?'ברווח':'בהפסד'}">${d>0?'▲':'▼'}</span>`:''}</b></td><td>${s.dead?'התרוקנה ❌':done?'–':s.allin?fmt(s.bet)+' <small class="s-ai">כל הקופה</small>':fmt(s.bet)}</td>`}
-let RES=[];
+function sb(id,nm,s,done){const e=document.getElementById(id);e.className=s.dead?'s-x':'';e.innerHTML=`<th>${nm}</th><td class="s-bk">${fmt(s.bank)}</td><td>${s.dead?'התרוקנה ❌':done?'–':s.allin?fmt(s.bet)+' <small class="s-ai">כל הקופה</small>':fmt(s.bet)}</td>`}
 function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
- document.getElementById('simProg').textContent=n?`${n}/${G.length}`:Date.now()<ko(G[0])?'מתחילה בשישי 15:00':'הסימולציה החלה';
- RES=res;sb('sbM','מרטינגייל',m,n>=G.length);sb('sbF',"פיבונאצ'י",f,n>=G.length);document.getElementById('simDots').innerHTML=G.map((g,i)=>`<i class="${i<n?(res[i]?'dw':'dl'):''}" title="${i+1}. ${g[2]}"></i>`).join('');
+ document.getElementById('simProg').textContent=n?`${n} מתוך ${G.length} משחקים`:Date.now()<ko(G[0])?'מתחילה בשישי 15:00':'הסימולציה החלה';
+ sb('sbM','מרטינגייל',m,n>=G.length);sb('sbF',"פיבונאצ'י",f,n>=G.length);{const w=res.reduce((a,b)=>a+b,0),l=n-w;document.getElementById('simWL').innerHTML=n?`<span class="s-w">${w===1?'ניצחון אחד':w+' ניצחונות'}</span> · <span class="s-l">${l===1?'הפסד אחד':l+' הפסדים'}</span>`:''}document.getElementById('simDots').innerHTML=G.map((g,i)=>`<i class="${i<n?(res[i]?'dw':'dl'):''}" title="${i+1}. ${g[2]}"></i>`).join('');
    const gm=(lbl,g,extra)=>`<div class="s-gl">${lbl}</div><div class="s-gt">${g[1]}</div><div class="s-gp"><span>${g[0]}</span><span>הימור על ${g[2]}</span><span class="s-od">${g[3].toFixed(2)}</span>${extra||''}</div>`;
  document.getElementById('simLast').innerHTML=n?gm('המשחק האחרון',G[n-1],res[n-1]?'<span class="s-rs s-rw">ניצחון ✓</span>':'<span class="s-rs s-rl">הפסד ✗</span>'):`<div class="s-gl">הסימולציה</div><div class="s-gt">${G.length} משחקים · 4,000 ₪ לכל שיטה</div><div class="s-gp"><span>הימור בסיס 100 ₪</span><span>יחסים <span style="direction:ltr;display:inline-block">2.00–2.50</span></span></div>`;
  document.getElementById('simNext').innerHTML=n<G.length?gm(Date.now()<ko(G[n])?(n?'המשחק הבא':'המשחק הראשון'):Date.now()<ko(G[n])+7500000?'משוחק עכשיו ⚽':'ממתין לתוצאה',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
@@ -239,7 +242,7 @@ render([]);load();setInterval(load,60000);
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .presets button{border:1px solid var(--line);background:var(--bg);border-radius:30px;padding:8px 14px;font-size:14px;cursor:pointer;min-height:40px;color:var(--ink)}
 .big{display:flex;align-items:baseline;gap:12px;margin:18px 0 6px;flex-wrap:wrap}
-.big b{font-family:'Suez One',serif;font-weight:400;font-size:56px;line-height:1;color:var(--psych);direction:ltr}
+.big b{font-family:Heebo,Arial,sans-serif;font-weight:900;font-variant-numeric:lining-nums tabular-nums;font-size:50px;line-height:1;color:var(--deep);direction:ltr}
 .big span{font-weight:700}
 .note{color:var(--mute);font-size:15px}
 .bars{margin-top:14px;display:grid;gap:10px}
@@ -296,7 +299,7 @@ render([]);load();setInterval(load,60000);
 <input id="accN" type="range" min="1" max="10" value="3" style="width:100%;accent-color:var(--deep)">
 <label for="accH" style="font-weight:700;display:block;margin-top:14px">עמלה בכל משחק: <b id="accHv">10</b>%</label>
 <input id="accH" type="range" min="0" max="25" step="0.5" value="10" style="width:100%;accent-color:var(--deep)">
-<div class="big"><b id="accRet" style="color:var(--deep)">72.9</b><span>₪ חוזרים בממוצע מכל 100 ₪</span></div>
+<div class="big"><b id="accRet">72.9</b><span>₪ חוזרים בממוצע מכל 100 ₪</span></div>
 <p class="note" id="accNote"></p></div>
 <div class="calc" id="k3"><h2>מה הסיכוי שמאחורי היחס?</h2><p class="sub">כל יחס הוא גם אחוז.</p><div class="cin"><div><label for="q3o">היחס</label><input id="q3o" inputmode="decimal" autocomplete="off" value="2.50"></div></div><div class="big"><b id="q3r" dir="ltr"></b><span>סיכוי שמגולם ביחס</span></div><p class="note" id="q3n"></p></div>
 <div class="calc" id="k4"><h2>מה הסיכוי שנתפוס את כל הטופס?</h2><p class="sub">הכניסו את היחס של כל משחק. אפשר להשאיר ריק.</p><div class="cin c3"><div><label for="q4o0">משחק 1</label><input id="q4o0" inputmode="decimal" autocomplete="off" value="1.50"></div><div><label for="q4o1">משחק 2</label><input id="q4o1" inputmode="decimal" autocomplete="off" value="1.60"></div><div><label for="q4o2">משחק 3</label><input id="q4o2" inputmode="decimal" autocomplete="off" value="1.80"></div><div><label for="q4o3">משחק 4</label><input id="q4o3" inputmode="decimal" autocomplete="off" value=""></div><div><label for="q4o4">משחק 5</label><input id="q4o4" inputmode="decimal" autocomplete="off" value=""></div><div><label for="q4o5">משחק 6</label><input id="q4o5" inputmode="decimal" autocomplete="off" value=""></div></div><label for="q4h" style="font-weight:700;display:block;margin-top:14px">עמלה בכל משחק: <b id="q4hv">10</b>%</label><input id="q4h" type="range" min="0" max="25" value="10" style="width:100%;accent-color:var(--deep)"><div class="big"><b id="q4r" dir="ltr"></b><span id="q4s"></span></div><p class="note" id="q4n"></p></div>
@@ -330,7 +333,7 @@ render([]);load();setInterval(load,60000);
 .abg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px}
 .abc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:18px 20px;color:var(--ink);text-decoration:none}
 .abc:hover{box-shadow:0 8px 22px rgba(11,26,42,.14)}.abc h4{margin:0 0 6px;font-size:20px}.abc p{margin:0 0 12px;font-size:16px}.abc span{margin-top:auto;font-weight:700;color:#0B5CAD;font-size:15px}
-.cmode{display:flex;gap:8px;margin:0 0 16px;grid-column:1/-1}.cmode button{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:700;min-height:44px;cursor:pointer}.cmode button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.cmode{display:flex;gap:8px;margin:0 0 16px;grid-column:1/-1}.cmode button{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer;white-space:nowrap}@media(max-width:480px){.cmode{gap:6px}.cmode button{flex:1;padding:8px 4px;font-size:14px}}.cmode button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .odds.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}.odds [hidden]{display:none!important}
 .cjump{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.cjump button{border:2px solid var(--line);background:#fff;border-radius:30px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:44px;color:var(--ink)}.cjump button:hover{border-color:var(--deep)}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}}
