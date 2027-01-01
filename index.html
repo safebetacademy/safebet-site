@@ -71,7 +71,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 .sim .s-chart{background:rgba(0,0,0,.18);border-radius:14px;padding:10px}
 .sim .s-leg{display:flex;gap:16px;font-size:14px;font-weight:700;margin:4px 6px 0}
 .sim .s-leg b{display:inline-block;width:14px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
-.sim .s-tw{overflow-x:auto;margin-top:12px;border-radius:14px}
+.sim .s-tw{scroll-margin-top:130px;overflow-x:auto;margin-top:12px;border-radius:14px}
 .sim table{width:100%;border-collapse:collapse;font-size:14px;background:rgba(0,0,0,.18);min-width:620px}
 .sim th,.sim td{padding:6px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap}
 .sim th{background:rgba(255,255,255,.1)}
@@ -132,7 +132,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 <span class="s-live"><i></i>סימולציה חיה</span><b class="s-tt">מרטינגייל נגד פיבונאצ'י</b>
 <table class="s-sb" aria-label="מצב השיטות"><thead><tr><th></th><th title="זכיות">✓</th><th title="הפסדים">✗</th><th>קופה</th><th>הימור הבא</th></tr></thead><tbody><tr id="sbM" style="--c:#FF5C8A"></tr><tr id="sbF" style="--c:#2EC4B6"></tr></tbody></table>
 <div class="s-dots"><div id="simDots"></div><span class="s-prog" id="simProg"></span></div>
-<button type="button" class="s-open" id="simOpen" aria-expanded="false">פרטים ▾</button>
+<button type="button" class="s-open" id="simOpen" aria-expanded="false">לטבלת המשחקים ▾</button>
 </div><div class="wrap s-full" id="simFull">
 <div class="s-cards s-gms"><div class="s-gm" id="simLast"></div><div class="s-gm s-nx" id="simNext"></div></div>
 <div class="s-cards s-ex">
@@ -143,7 +143,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 <div class="s-more" id="simMore">
 <div class="s-chart"><svg id="simChart" viewBox="0 0 640 200" width="100%" style="display:block;max-height:230px;margin:0 auto" role="img" aria-label="גרף הקופות לאורך הסימולציה"></svg>
 <div class="s-leg"><span><b style="background:#FF5C8A"></b>מרטינגייל</span><span><b style="background:#2EC4B6"></b>פיבונאצ'י</span><span style="opacity:.7"><b style="background:#fff;opacity:.5"></b>קופה התחלתית</span></div></div>
-<div class="s-tw"><table><thead><tr><th>#</th><th>מתי</th><th>הימור על</th><th>יחס</th><th>תוצאה</th><th>מרטינגייל: הימור</th><th>מרטינגייל: קופה</th><th>פיבונאצ'י: הימור</th><th>פיבונאצ'י: קופה</th></tr></thead><tbody id="simRows"></tbody></table></div>
+<div class="s-tw"><table><thead><tr><th>#</th><th>מתי</th><th>משחק (בצהוב: ההימור)</th><th>יחס</th><th>תוצאה</th><th>מרטינגייל: הימור</th><th>מרטינגייל: קופה</th><th>פיבונאצ'י: הימור</th><th>פיבונאצ'י: קופה</th></tr></thead><tbody id="simRows"></tbody></table></div>
 <div class="s-note">קופה של 4,000 ₪ והימור בסיס של 100 ₪ לכל שיטה. אם אין מספיק כסף להימור הבא, מהמרים על כל מה שנשאר; הפסד מרוקן את הקופה. ההימור נבחר לפי היחס בלבד (הקרוב ביותר ל-2.00 מלמעלה), והיחסים ננעלו מראש. סימולציה על הנייר, ללא כסף אמיתי. התוכן לימודי בלבד ואינו מהווה המלצת הימור.</div>
 </div>
 </div></section>
@@ -175,11 +175,11 @@ function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simLast').innerHTML=n?gm('המשחק האחרון',G[n-1],res[n-1]?'<span class="s-rs s-rw">ניצחון ✓</span>':'<span class="s-rs s-rl">הפסד ✗</span>'):`<div class="s-gl">הסימולציה</div><div class="s-gt">${G.length} משחקים · 4,000 ₪ לכל שיטה</div><div class="s-gp"><span>הימור בסיס 100 ₪</span><span>יחסים <span style="direction:ltr;display:inline-block">2.00–2.50</span></span></div>`;
  document.getElementById('simNext').innerHTML=n<G.length?gm(n?'המשחק הבא':'המשחק הראשון',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
-  return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[2]}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'התרוקנה':fmt(mr.bet)+(mr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'התרוקנה':fmt(fr.bet)+(fr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
+  return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[1].replace(g[2],'<b style="color:var(--y)">'+g[2]+'</b>')}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'התרוקנה':fmt(mr.bet)+(mr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'התרוקנה':fmt(fr.bet)+(fr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
  chart(m,f)}
 function load(){fetch('sim.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>render(parse(t))).catch(()=>render([]))}
 document.getElementById('simBtn').addEventListener('click',e=>{const o=document.getElementById('simMore').classList.toggle('s-open');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'סגירת הטבלה ▴':'לטבלה המלאה ▾'});
-document.getElementById('simOpen').addEventListener('click',e=>{const o=document.getElementById('simFull').classList.toggle('s-open2');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'סגירה ▴':'פרטים ▾'});
+document.getElementById('simOpen').addEventListener('click',e=>{const o=document.getElementById('simFull').classList.toggle('s-open2');e.target.setAttribute('aria-expanded',o);e.target.textContent=o?'סגירה ▴':'לטבלת המשחקים ▾';const b=document.getElementById('simBtn');if(o!==document.getElementById('simMore').classList.contains('s-open'))b.click();if(o)document.querySelector('.sim .s-tw').scrollIntoView({block:'start'})});
 render([]);load();setInterval(load,60000);
 })();
 </script>
