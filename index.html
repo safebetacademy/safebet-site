@@ -336,6 +336,7 @@ render([]);load();setInterval(load,60000);
 .abc:hover{box-shadow:0 8px 22px rgba(11,26,42,.14)}.abc h4{margin:0 0 6px;font-size:20px}.abc p{margin:0 0 12px;font-size:16px}.abc span{margin-top:auto;font-weight:700;color:#0B5CAD;font-size:15px}
 .cmode{display:flex;gap:8px;margin:0 0 16px;grid-column:1/-1}.cmode button{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;cursor:pointer;white-space:nowrap}@media(max-width:480px){.cmode{gap:6px}.cmode button{flex:1;padding:8px 4px;font-size:14px}}.cmode button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .odds.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}.odds [hidden]{display:none!important}
+.pm{width:100%;min-height:44px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-weight:900;font-size:24px;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pm:hover,.pm:active{background:var(--line)}.pm.up{border-radius:12px 12px 0 0}.pm.dn{border-radius:0 0 12px 12px}.cin input.pmi{border-radius:0}
 .cjump{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.cjump button{border:2px solid var(--line);background:#fff;border-radius:30px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:44px;color:var(--ink)}.cjump button:hover{border-color:var(--deep)}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 .cgrid [id^=k]{scroll-margin-top:130px}.cgrid .calc,#k1{box-shadow:0 6px 18px rgba(11,26,42,.10);border:3px solid var(--deep);border-radius:22px;background:var(--card)}#k1 .calc{border:0;box-shadow:none}@media(min-width:821px){#k1 .calc{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}#k1 .calc>h2,#k1 .calc>.sub{grid-column:1/-1}#k1 .calc .big{margin-top:0}}.cgrid .calc h2{font-size:24px}
@@ -484,6 +485,19 @@ const q6=()=>{const b=wholeNum(val('q6b')),s=wholeNum(val('q6s')),er=!(b>=1&&b<=
   const R=[['מרטינגייל',0],["פיבונאצ'י",1]].map(([n,f])=>[n,bust(b,s,f)]);
   $('q6r').innerHTML=R.map(([n,{L}])=>`<div class="q6"><div class="big"><b>${L.length}</b><span>${L.length===1?'הפסד':'הפסדים'} · ${n}</span></div><p class="note">${L.length===1?'ההימור':'ההימורים'}: ${L.map(x=>x.toLocaleString('he-IL')).join(', ')} ₪</p></div>`).join('')+(R.some(r=>r[1].cut)?'<p class="note">כשאין מספיק להימור הבא, מהמרים על כל מה שנשאר. לכן ההימור האחרון יכול להיות קטן יותר.</p>':'')};
 for(const[k,f]of[['k3',q3],['k4',q4],['k5',q5],['k6',q6]]){$(k).addEventListener('input',f);f()}
+/* plus / minus */
+{const dflt={q3o:2.5,q5p:45,q5n:20,q5k:5,q6b:4000,q6s:100};
+const F={q3o:[.05,()=>1.01,()=>1000],q5p:[1,()=>0,()=>100],q5n:[1,()=>1,()=>1000],q5k:[1,()=>1,()=>wholeNum(val('q5n'))||1000],q6b:[100,()=>Math.max(100,wholeNum(val('q6s'))||0),()=>1e7],q6s:[10,()=>10,()=>wholeNum(val('q6b'))||1e7]};
+let hold;const stop=()=>clearTimeout(hold);
+const step=(i,d)=>{const el=$(i),[sz,lo,hi]=F[i];let x=(i==='q3o'||i==='q5p'?plainNum:wholeNum)(el.value);if(isNaN(x))x=dflt[i];else{const y=Math.round((x+d*sz)*100)/100;x=d<0?Math.max(Math.min(x,lo()),y):Math.min(Math.max(x,hi()),y)}
+  el.value=i==='q3o'?x.toFixed(2):String(x);el.dispatchEvent(new Event('input',{bubbles:true}))};
+for(const i in F){const el=$(i),nm=el.labels[0].textContent,mk=(d,t,l)=>{const b=document.createElement('button');b.type='button';b.className='pm '+(d>0?'up':'dn');b.textContent=t;b.setAttribute('aria-label',l+': '+nm);let held=false;
+   b.addEventListener('pointerdown',e=>{e.preventDefault();step(i,d);stop();let n=0;const rep=()=>{step(i,d);n++;hold=setTimeout(rep,n<6?180:n<30?70:25)};hold=setTimeout(rep,450)});
+   for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+   b.addEventListener('click',e=>{if(e.detail===0)step(i,d)});b.addEventListener('contextmenu',e=>e.preventDefault());return b};
+  el.before(mk(1,'+','הגדלה'));el.after(mk(-1,'−','הקטנה'));el.classList.add('pmi');
+  el.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();step(i,e.key==='ArrowUp'?1:-1)}})}
+}
 document.querySelector('.cjump').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)$(b.dataset.j).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 /* router */
