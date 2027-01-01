@@ -281,7 +281,7 @@ render([]);load();setInterval(load,60000);
 <section class="sec"><div class="wrap" style="max-width:1000px">
 <h2>מחשבונים</h2>
 <p class="lead">משנים את המספרים ורואים מיד מה קורה.</p>
-<div class="cjump"><button type="button" data-j="k1">עמלת הווינר</button><button type="button" data-j="k2">משלב</button><button type="button" data-j="k3">סיכוי מאחורי היחס</button><button type="button" data-j="k4">סיכוי של טופס</button><button type="button" data-j="k6">מרטינגייל ופיבונאצ'י</button><button type="button" data-j="k5">רצף הפסדים</button></div>
+<div class="cjump"><button type="button" data-j="k1">עמלת הווינר</button><button type="button" data-j="k2">צירופים</button><button type="button" data-j="k3">סיכוי מאחורי היחס</button><button type="button" data-j="k4">סיכוי של טופס</button><button type="button" data-j="k6">מרטינגייל ופיבונאצ'י</button><button type="button" data-j="k5">רצף הפסדים</button></div>
 <div class="cgrid">
 <div id="k1"><div id="calcFull"></div>
 <details class="chow"><summary>איך זה מחושב?</summary><ol style="padding-inline-start:22px">
@@ -291,10 +291,12 @@ render([]);load();setInterval(load,60000);
 <li>הסיכוי ההוגן של כל תוצאה: האחוז שלה חלקי הסכום. כך מנטרלים את העמלה.</li>
 </ol></details></div>
 <div class="cst">
-<div class="calc" id="k2"><h2>ומה קורה במשלב?</h2>
+<div class="calc" id="k2"><h2>מה קורה לעמלה בצירופים?</h2>
 <p class="sub">כל משחק שמוסיפים לטופס מכפיל גם את העמלה.</p>
 <label for="accN" style="font-weight:700">מספר משחקים בטופס: <b id="accNv">3</b></label>
 <input id="accN" type="range" min="1" max="10" value="3" style="width:100%;accent-color:var(--deep)">
+<label for="accH" style="font-weight:700;display:block;margin-top:14px">עמלה בכל משחק: <b id="accHv">10</b>%</label>
+<input id="accH" type="range" min="0" max="25" step="0.5" value="10" style="width:100%;accent-color:var(--deep)">
 <div class="big"><b id="accRet" style="color:var(--deep)">72.9</b><span>₪ חוזרים בממוצע מכל 100 ₪</span></div>
 <p class="note" id="accNote"></p></div>
 <div class="calc" id="k3"><h2>מה הסיכוי שמאחורי היחס?</h2><p class="sub">כל יחס הוא גם אחוז.</p><div class="cin"><div><label for="q3o">היחס</label><input id="q3o" inputmode="decimal" autocomplete="off" value="2.50"></div></div><div class="big"><b id="q3r" dir="ltr"></b><span>סיכוי שמגולם ביחס</span></div><p class="note" id="q3n"></p></div>
@@ -438,10 +440,9 @@ function compute(k){
 <div class="bars">${imp.map((x,i)=>{const f=x/sum*100;return `<div class="bar"><div class="row"><span>${names[i]}: סיכוי הוגן ${f.toFixed(1)}%</span><span dir="ltr">יחס הוגן ${(100/f).toFixed(2)}</span></div><div class="track"><div class="fill" style="width:${f}%"></div></div></div>`}).join('')}</div>`;
   return hold;
 }
-let lastHold=10;
 function bind(k){
   const box=document.getElementById(k==='h'?'calcHome':'calcFull');box.innerHTML=calcHTML(k);
-  const run=()=>{const h=compute(k);if(h!=null){lastHold=h;acc();}};
+  const run=()=>{compute(k)};
   box.addEventListener('input',run);
   box.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout(()=>e.target.select(),0);});
   let hold;const step=b=>{const inp=document.getElementById(k+'o'+b.dataset.s);let x=parseFloat(inp.value.replace(',','.'));if(!(x>0))x=2;x=Math.max(1.01,Math.round((x+parseFloat(b.dataset.d))*100)/100);inp.value=x.toFixed(2);run();};
@@ -451,10 +452,10 @@ function bind(k){
   box.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS[b.dataset.p];[0,1,2].forEach(i=>document.getElementById(k+'o'+i).value=p[i+1].toFixed(2));run();});
   run();
 }
-function acc(){const n=+document.getElementById('accN').value,h=Math.max(0,lastHold)/100;const r=100*Math.pow(1-h,n);
+function acc(){const n=+document.getElementById('accN').value,h=+document.getElementById('accH').value/100;document.getElementById('accHv').textContent=document.getElementById('accH').value;const r=100*Math.pow(1-h,n);
   document.getElementById('accNv').textContent=n;document.getElementById('accRet').textContent=r.toFixed(1);
   document.getElementById('accNote').textContent=`בעמלה של ${(h*100).toFixed(1)}% למשחק, טופס של ${n} משחקים מחזיר בממוצע ${r.toFixed(1)} ₪ מכל 100 ₪. העמלה האפקטיבית: ${(100-r).toFixed(1)}%.`;}
-document.getElementById('accN').addEventListener('input',acc);
+for(const i of['accN','accH'])document.getElementById(i).addEventListener('input',acc);acc();
 bind('h');bind('f');
 
 /* contact form */
