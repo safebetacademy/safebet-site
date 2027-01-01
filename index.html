@@ -150,6 +150,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 <script>
 (function(){
 const START=4000,BASE=100;
+const ko=g=>Date.parse('2027-01-0'+{'ו':1,'ש':2,'א':3}[g[0][0]]+'T'+g[0].slice(-5)+':00+02:00');
 const G=[["ו' 15:00","הפועל כפר סבא – מכבי הרצליה","הפועל כפר סבא",2.05],["ו' 15:00","הפועל רעננה – הפועל עפולה","הפועל רעננה",2.05],["ו' 17:00","דרבי קאונטי – בלקבורן","דרבי קאונטי",2.05],["ו' 17:00","ווטפורד – קווינס פארק ריינג'רס","קווינס פארק ריינג'רס",2.00],["ש' 14:30","דנדי – דנדי יונייטד","דנדי יונייטד",2.00],["ש' 16:00","טורינו – ונציה","טורינו",2.20],["ש' 17:00","פאלקירק – היברניאן","היברניאן",2.00],["ש' 17:15","לבאנטה – ולנסיה","לבאנטה",2.50],["ש' 18:00","ברסט – מארסיי","מארסיי",2.35],["ש' 18:00","הפועל ירושלים – עירוני טבריה","הפועל ירושלים",2.20],["ש' 19:30","בורנמות' – אסטון וילה","בורנמות'",2.20],["ש' 20:00","דנקירק – בולון","דנקירק",2.10],["ש' 20:00","דיז'ון – נאנט","נאנט",2.15],["ש' 20:00","גרנובל – סושו","גרנובל",2.10],["ש' 20:00","רודז אביירון – רד סטאר 93","רודז אביירון",2.20],["ש' 22:00","גרנאדה – אלמריה","גרנאדה",2.25],["א' 16:00","אודינזה – אטאלנטה","אטאלנטה",2.00],["א' 17:15","קאדיס – אלבסטה","קאדיס",2.20],["א' 17:30","מוריירנסה – אקדמיקה ויסו","מוריירנסה",2.20],["א' 19:30","מלאגה – אלצ'ה","מלאגה",2.40]];
 const fib=n=>{let a=1,b=1;for(let i=2;i<n;i++)[a,b]=[b,a+b];return n<=2?1:b};
 const fmt=n=>Math.round(n).toLocaleString('he-IL')+' ₪';
@@ -169,11 +170,11 @@ function chart(m,f){const W=640,H=200,P=14,all=[...m.path,...f.path,START],mx=Ma
 function sb(id,nm,s,done){const w=s.rows.filter((r,i)=>r.bet!==null&&RES[i]).length,l=s.rows.filter((r,i)=>r.bet!==null&&!RES[i]).length,d=s.bank-START;document.getElementById(id).className=s.dead?'s-x':'';document.getElementById(id).innerHTML=`<th>${nm}</th><td class="s-w">${w}</td><td class="s-l">${l}</td><td><b>${fmt(s.bank)}</b> ${d?`<small class="${d>0?'s-up':'s-dn'}">${d>0?'+':''}${Math.round(d).toLocaleString('he-IL')}</small>`:''}</td><td>${s.dead?'התרוקנה ❌':done?'–':s.allin?fmt(s.bet)+' <small class="s-ai">כל הקופה</small>':fmt(s.bet)}</td>`}
 let RES=[];
 function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
- document.getElementById('simProg').textContent=n?`${n}/${G.length}`:'מתחילה בשישי 15:00';
+ document.getElementById('simProg').textContent=n?`${n}/${G.length}`:Date.now()<ko(G[0])?'מתחילה בשישי 15:00':'הסימולציה החלה';
  RES=res;sb('sbM','מרטינגייל',m,n>=G.length);sb('sbF',"פיבונאצ'י",f,n>=G.length);document.getElementById('simDots').innerHTML=G.map((g,i)=>`<i class="${i<n?(res[i]?'dw':'dl'):''}" title="${i+1}. ${g[2]}"></i>`).join('');
    const gm=(lbl,g,extra)=>`<div class="s-gl">${lbl}</div><div class="s-gt">${g[1]}</div><div class="s-gp"><span>${g[0]}</span><span>הימור על ${g[2]}</span><span class="s-od">${g[3].toFixed(2)}</span>${extra||''}</div>`;
  document.getElementById('simLast').innerHTML=n?gm('המשחק האחרון',G[n-1],res[n-1]?'<span class="s-rs s-rw">ניצחון ✓</span>':'<span class="s-rs s-rl">הפסד ✗</span>'):`<div class="s-gl">הסימולציה</div><div class="s-gt">${G.length} משחקים · 4,000 ₪ לכל שיטה</div><div class="s-gp"><span>הימור בסיס 100 ₪</span><span>יחסים <span style="direction:ltr;display:inline-block">2.00–2.50</span></span></div>`;
- document.getElementById('simNext').innerHTML=n<G.length?gm(n?'המשחק הבא':'המשחק הראשון',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
+ document.getElementById('simNext').innerHTML=n<G.length?gm(Date.now()<ko(G[n])?(n?'המשחק הבא':'המשחק הראשון'):Date.now()<ko(G[n])+7500000?'משוחק עכשיו ⚽':'ממתין לתוצאה',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
   return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[1].replace(g[2],'<b style="color:var(--y)">'+g[2]+'</b>')}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'התרוקנה':fmt(mr.bet)+(mr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'התרוקנה':fmt(fr.bet)+(fr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
  document.getElementById('simGr').hidden=n<5;chart(m,f)}
