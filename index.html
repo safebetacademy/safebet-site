@@ -141,7 +141,7 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 <a class="s-exc" href="#post-4" style="--c:#FF5C8A"><span class="s-ico">×2</span><span><b>מה זו שיטת מרטינגייל?</b><small>מכפילים את ההימור אחרי כל הפסד, וחוזרים לבסיס אחרי זכייה</small></span><span class="s-go">›</span></a>
 <a class="s-exc" href="#post-19" style="--c:#2EC4B6"><span class="s-ico">1·1·2·3</span><span><b>מה זו שיטת פיבונאצ'י?</b><small>עולים שלב בסדרה אחרי הפסד, ויורדים שני שלבים אחרי זכייה</small></span><span class="s-go">›</span></a>
 </div>
-<div class="s-gr"><div class="s-chart"><svg id="simChart" viewBox="0 0 640 200" width="100%" style="display:block;max-height:230px;margin:0 auto" role="img" aria-label="גרף הקופות לאורך הסימולציה"></svg>
+<div class="s-gr" id="simGr" hidden><div class="s-gt">הקופות לאורך הסימולציה</div><div class="s-chart"><svg id="simChart" viewBox="0 0 640 200" width="100%" style="display:block;max-height:230px;margin:0 auto" role="img" aria-label="גרף הקופות לאורך הסימולציה"></svg>
 <div class="s-leg"><span><b style="background:#FF5C8A"></b>מרטינגייל</span><span><b style="background:#2EC4B6"></b>פיבונאצ'י</span><span style="opacity:.7"><b style="background:#fff;opacity:.5"></b>קופה התחלתית</span></div></div>
 </div>
 <div class="s-note">קופה של 4,000 ₪ והימור בסיס של 100 ₪ לכל שיטה. אם אין מספיק כסף להימור הבא, מהמרים על כל מה שנשאר; הפסד מרוקן את הקופה. ההימור נבחר לפי היחס בלבד (הקרוב ביותר ל-2.00 מלמעלה), והיחסים ננעלו מראש. סימולציה על הנייר, ללא כסף אמיתי. התוכן לימודי בלבד ואינו מהווה המלצת הימור.</div>
@@ -176,7 +176,7 @@ function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simNext').innerHTML=n<G.length?gm(n?'המשחק הבא':'המשחק הראשון',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
   return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[1].replace(g[2],'<b style="color:var(--y)">'+g[2]+'</b>')}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'התרוקנה':fmt(mr.bet)+(mr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'התרוקנה':fmt(fr.bet)+(fr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
- chart(m,f)}
+ document.getElementById('simGr').hidden=n<5;chart(m,f)}
 function load(){fetch('sim.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>render(parse(t))).catch(()=>render([]))}
 const sO=document.getElementById('simOpen');
 sO.addEventListener('click',()=>{const o=document.getElementById('simFull').classList.toggle('s-open2');sO.setAttribute('aria-expanded',o);sO.textContent=o?'סגירה ▴':'לטבלת המשחקים ▾'});
