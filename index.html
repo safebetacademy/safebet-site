@@ -131,10 +131,11 @@ nav a.on,nav a:hover{background:rgba(255,255,255,.1);color:var(--y)}
 </style>
 <section class="sim" id="sim" aria-live="polite"><div class="wrap s-bar">
 <span class="s-live"><i></i>סימולציה בלייב</span><b class="s-tt">מרטינגייל נגד פיבונאצ'י</b>
-<table class="s-sb" aria-label="מצב השיטות"><thead><tr><th></th><th title="זכיות">✓</th><th title="הפסדים">✗</th><th>קופה</th><th>הימור הבא</th></tr></thead><tbody><tr id="sbM" style="--c:#FF5C8A"></tr><tr id="sbF" style="--c:#2EC4B6"></tr></tbody></table>
+<table class="s-sb" aria-label="מצב השיטות"><thead><tr><th></th><th title="זכיות">✓</th><th title="הפסדים">✗</th><th>קופה (מ-4,000)</th><th>הימור הבא</th></tr></thead><tbody><tr id="sbM" style="--c:#FF5C8A"></tr><tr id="sbF" style="--c:#2EC4B6"></tr></tbody></table>
 <div class="s-dots"><div id="simDots"></div><span class="s-prog" id="simProg"></span></div>
 <button type="button" class="s-open" id="simOpen" aria-expanded="false">לטבלת המשחקים ▾</button>
 </div><div class="wrap s-full" id="simFull">
+<p id="simSum" style="margin:4px 0 10px;font-weight:700;font-size:16px" hidden></p>
 <div class="s-tw"><table><thead><tr><th>#</th><th>מתי</th><th>משחק (בצהוב: ההימור)</th><th>יחס</th><th>תוצאה</th><th>מרטינגייל: הימור</th><th>מרטינגייל: קופה</th><th>פיבונאצ'י: הימור</th><th>פיבונאצ'י: קופה</th></tr></thead><tbody id="simRows"></tbody></table></div>
 <div class="s-cards s-gms"><div class="s-gm" id="simLast"></div><div class="s-gm s-nx" id="simNext"></div></div>
 <div class="s-cards s-ex">
@@ -167,7 +168,7 @@ function chart(m,f){const W=640,H=200,P=14,all=[...m.path,...f.path,START],mx=Ma
  const x=i=>P+(W-2*P)*i/n,y=v=>H-P-(H-2*P)*(v-mn)/(mx-mn);
  const pl=(p,c)=>`<polyline fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${p.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+p.map((v,i)=>i?`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"/>`:'').join('');
  document.getElementById('simChart').innerHTML=`<line x1="${P}" x2="${W-P}" y1="${y(START)}" y2="${y(START)}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="6 6"/>`+pl(m.path,'#FF5C8A')+pl(f.path,'#2EC4B6')}
-function sb(id,nm,s,done){const w=s.rows.filter((r,i)=>r.bet!==null&&RES[i]).length,l=s.rows.filter((r,i)=>r.bet!==null&&!RES[i]).length,d=s.bank-START;document.getElementById(id).className=s.dead?'s-x':'';document.getElementById(id).innerHTML=`<th>${nm}</th><td class="s-w">${w}</td><td class="s-l">${l}</td><td><b>${fmt(s.bank)}</b></td><td>${s.dead?'התרוקנה ❌':done?'–':s.allin?fmt(s.bet)+' <small class="s-ai">כל הקופה</small>':fmt(s.bet)}</td>`}
+function sb(id,nm,s,done){const w=s.rows.filter((r,i)=>r.bet!==null&&RES[i]).length,l=s.rows.filter((r,i)=>r.bet!==null&&!RES[i]).length,d=s.bank-START;document.getElementById(id).className=s.dead?'s-x':'';document.getElementById(id).innerHTML=`<th>${nm}</th><td class="s-w">${w}</td><td class="s-l">${l}</td><td style="white-space:nowrap"><b${d?` style="color:${d>0?'#7CF0A0':'#FF8A8A'}"`:''}>${fmt(s.bank)}${d?` <span aria-label="${d>0?'ברווח':'בהפסד'}">${d>0?'▲':'▼'}</span>`:''}</b></td><td>${s.dead?'התרוקנה ❌':done?'–':s.allin?fmt(s.bet)+' <small class="s-ai">כל הקופה</small>':fmt(s.bet)}</td>`}
 let RES=[];
 function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simProg').textContent=n?`${n}/${G.length}`:Date.now()<ko(G[0])?'מתחילה בשישי 15:00':'הסימולציה החלה';
@@ -177,7 +178,7 @@ function render(res){const n=res.length,m=run(res,'m'),f=run(res,'f');
  document.getElementById('simNext').innerHTML=n<G.length?gm(Date.now()<ko(G[n])?(n?'המשחק הבא':'המשחק הראשון'):Date.now()<ko(G[n])+7500000?'משוחק עכשיו ⚽':'ממתין לתוצאה',G[n]):'<div class="s-gl">סיום</div><div class="s-gt">🏁 הסימולציה הסתיימה</div>';
  document.getElementById('simRows').innerHTML=G.map((g,i)=>{const r=i<n,mr=m.rows[i],fr=f.rows[i];
   return `<tr><td>${i+1}</td><td>${g[0]}</td><td class="s-g">${g[1].replace(g[2],'<b style="color:var(--y)">'+g[2]+'</b>')}</td><td>${g[3].toFixed(2)}</td><td>${r?(res[i]?'<span class="s-w">ניצחון</span>':'<span class="s-l">הפסד</span>'):'–'}</td><td>${r?(mr.bet===null?'התרוקנה':fmt(mr.bet)+(mr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(mr.bank):'–'}</td><td>${r?(fr.bet===null?'התרוקנה':fmt(fr.bet)+(fr.allin?' (כל הקופה)':'')):'–'}</td><td>${r?fmt(fr.bank):'–'}</td></tr>`}).join('');
- document.getElementById('simGr').hidden=n<5;chart(m,f)}
+ document.getElementById('simGr').hidden=n<5;{const q=document.getElementById('simSum'),t=(nm,x)=>{const d=Math.round(x.bank-START);return nm+': '+(x.dead?'הקופה התרוקנה':d>0?'רווח של '+fmt(d):d<0?'הפסד של '+fmt(-d):'בדיוק כמו בהתחלה')};q.hidden=!n;q.textContent=`אחרי ${n===1?'משחק אחד':n+' משחקים'}: `+t('מרטינגייל',m)+' · '+t("פיבונאצ'י",f)}chart(m,f)}
 function load(){fetch('sim.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>render(parse(t))).catch(()=>render([]))}
 const sO=document.getElementById('simOpen');
 sO.addEventListener('click',()=>{const o=document.getElementById('simFull').classList.toggle('s-open2');sO.setAttribute('aria-expanded',o);sO.textContent=o?'סגירה ▴':'לטבלת המשחקים ▾'});
