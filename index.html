@@ -330,6 +330,10 @@ render([]);load();setInterval(load,60000);
 .cstat{margin:10px 0 0;font-weight:700}.cstat:empty{display:none}.cstat.ok{color:#1B7F3B}.cstat.bad{color:#B3261E}
 .cnote{color:var(--mute);font-size:14px;margin:10px 0 0}
 nav .sh{display:none}@media(max-width:640px){nav .lg{display:none}nav .sh{display:inline}}
+.abh{font-size:26px;margin:30px 0 8px}
+.abg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px}
+.abc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:18px 20px;color:var(--ink);text-decoration:none}
+.abc:hover{box-shadow:0 8px 22px rgba(11,26,42,.14)}.abc h4{margin:0 0 6px;font-size:20px}.abc p{margin:0 0 12px;font-size:16px}.abc span{margin-top:auto;font-weight:700;color:#0B5CAD;font-size:15px}
 .pclose{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:6;background:var(--y);color:var(--deep);border:0;border-radius:30px;padding:12px 26px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
 #v-post{padding-bottom:80px}
 .back{font-weight:700;text-decoration:none;color:var(--mute)}
@@ -341,10 +345,21 @@ nav .sh{display:none}@media(max-width:640px){nav .lg{display:none}nav .sh{displa
 <div class="view" id="v-about">
 <section class="sec"><div class="wrap" style="max-width:760px">
 <h2>אודות האקדמיה</h2>
-<p class="lead">"האקדמיה להימורי ספורט" היא המקום שבו מסבירים לכם על עולם הימורי הספורט.</p>
-<p>הקו שלנו פשוט: <b>מסבירים, לא ממליצים.</b> אנחנו לא נותנים טיפים, לא מפנים לאתרי הימורים ולא מבטיחים רווחים.</p>
-<p>הנושאים שלנו:</p>
-<div class="tags" id="aboutTags"></div>
+<p class="lead">בוחרים קבוצה, שמים סכום ומחכים לשריקת הסיום. נראה פשוט, לא?</p>
+<p>אבל מאחורי כל משחק מסתתר עולם שלם של מספרים, החלטות וטעויות אנוש. האקדמיה להימורי ספורט נועדה להסביר אותו, בעברית פשוטה ובלי לדרוש שום ידע מוקדם.</p>
+<h3 class="abh">מה אפשר ללמוד כאן</h3>
+<div class="abg">
+<a class="abc" href="#articles" data-cat="yesodot" style="--c:var(--yesodot)"><h4>לקרוא יחסים</h4><p>יחס הוא לא רק כמה תקבלו אם תנצחו. הוא גם הערכה של הסיכוי שזה יקרה. מי שיודע לתרגם את אחד לשני רואה את המשחק אחרת.</p><span>למאמרים בנושא ←</span></a>
+<a class="abc" href="#articles" data-cat="strat" style="--c:var(--strat)"><h4>להכיר את השיטות</h4><p>מרטינגייל, פיבונאצ'י ואחרות נשמעות משכנעות על הנייר. אנחנו בודקים מה קורה להן כשהן פוגשות משחקים אמיתיים.</p><span>למאמרים בנושא ←</span></a>
+<a class="abc" href="#articles" data-cat="psych" style="--c:var(--psych)"><h4>להבין את הראש שלנו</h4><p>למה אחרי הפסד מתחשק להגדיל? למה אנחנו זוכרים את הניצחונות ושוכחים את השאר? הרבה מההחלטות שלנו מתקבלות עוד לפני שהסתכלנו על הנתונים.</p><span>למאמרים בנושא ←</span></a>
+<a class="abc" href="#articles" data-cat="analysis" style="--c:var(--analysis)"><h4>לנתח משחק</h4><p>כושר, ביתיות, פציעות ותנועת יחסים: מה באמת אומר משהו, ומה רק נשמע חכם.</p><span>למאמרים בנושא ←</span></a>
+<a class="abc" href="#articles" data-cat="stories" style="--c:var(--stories)"><h4>ללמוד מסיפורים</h4><p>אלופות שאף אחד לא האמין בהן, פייבוריטיות שקרסו והימורים שנכנסו להיסטוריה. מאחורי כל סיפור טוב יש גם שיעור.</p><span>למאמרים בנושא ←</span></a>
+</div>
+<h3 class="abh">איך אנחנו עובדים</h3>
+<p><b>מסבירים, לא ממליצים.</b> אין כאן טיפים, קישורים לאתרי הימורים או הבטחות לרווח. כשאנחנו עורכים סימולציה, החוקים והמשחקים מתפרסמים מראש, והתוצאה מתפרסמת גם כשהיא לא נוחה.</p>
+<h3 class="abh">למי זה מתאים</h3>
+<p>לחובבי ספורט, לאוהבי מספרים ולכל מי שרוצה להבין לפני שהוא מחליט. לא חייבים להמר כדי ליהנות מהתוכן.</p>
+<p class="cnote">הימורים מותרים מגיל 18 בלבד, ורוב המהמרים מפסידים לאורך זמן. התוכן באתר לימודי בלבד ואינו מהווה המלצת הימור.</p>
 <div class="join"><h3>עקבו אחרינו</h3><p style="margin:8px 0 0;color:#D5DDE5">תכנים חדשים כל שבוע, ניתוחי מחזור וניסויים.</p>
 <div class="social"><span>הצטרפו:</span><a class="si tg" href="https://t.me/himur_batuach" aria-label="טלגרם"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#fff" d="M5.4 11.9l12.6-4.9c.6-.2 1.1.1.9.9l-2.1 10.1c-.2.7-.6.9-1.2.6l-3.3-2.4-1.6 1.5c-.2.2-.3.3-.7.3l.2-3.4 6.1-5.5c.3-.2-.1-.4-.4-.2l-7.6 4.8-3.2-1c-.7-.2-.7-.7.3-.8z"/></svg></a><a class="si fb" href="https://www.facebook.com/profile.php?id=61579046204735" aria-label="פייסבוק"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#fff" d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.2-1.4 1.4-1.4h1.5V5.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2.1H8.3V14h2.4v7z"/></svg></a></div></div>
 </div></section>
@@ -387,7 +402,6 @@ const excerpt=b=>esc(b.replace(/\n+/g,' ').slice(0,180));
 const card=p=>`<a class="card" href="#post-${p.id}"><div class="crow">${tag(p.cat)}${p.date?`<span class="dt">${p.date}</span>`:''}</div><h3>${esc(p.title)}</h3><p>${excerpt(p.body)}</p></a>`;
 const catLinks=Object.keys(CATS).filter(c=>POSTS.some(p=>p.cat==c)).map(c=>`<a class="tag" style="background:${CATS[c][1]}" href="#articles" data-cat="${c}">${CATS[c][0]}</a>`).join('');
 document.getElementById('heroTags').innerHTML=catLinks;
-document.getElementById('aboutTags').innerHTML=catLinks;
 document.getElementById('latest').innerHTML=POSTS.slice().reverse().slice(0,6).map(card).join('');
 let cat='';
 const renderAll=()=>{
