@@ -359,7 +359,7 @@ nav .sh{display:none}@media(max-width:640px){nav .lg{display:none}nav .sh{displa
 <label for="cEmail">המייל שלכם</label><input id="cEmail" name="email" type="email" autocomplete="email" maxlength="120" dir="ltr" required>
 <label for="cMsg">ההודעה</label><textarea id="cMsg" name="message" rows="6" maxlength="3000" required></textarea>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-<input type="hidden" name="_subject" value="פנייה חדשה מהאתר Safe Bet"><input type="hidden" name="_template" value="table">
+<input type="hidden" name="_subject" value="פנייה חדשה מהאתר Safe Bet"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://safebet.co.il/#contact-sent">
 <button type="submit" id="cBtn">שליחה</button>
 <p id="cStat" class="cstat" role="status" aria-live="polite"></p>
 <p class="cnote">הפרטים משמשים רק כדי לענות לפנייה, ונשלחים אלינו למייל דרך שירות חיצוני (FormSubmit). אנחנו לא נותנים המלצות הימור, גם לא במייל.</p>
@@ -439,7 +439,7 @@ document.getElementById('cform').addEventListener('submit',async e=>{
   b.disabled=true;b.textContent='שולח...';s.className='cstat';s.textContent='';
   try{const r=await fetch('https://formsubmit.co/ajax/safetobet@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
     const j=await r.json();if(r.ok&&String(j.success)==='true'){f.reset();s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'}else fail(String(j.message||''),r.status);
-  }catch(x){fail('','רשת')}
+  }catch(x){s.textContent='מעבירים אתכם לדף השליחה...';HTMLFormElement.prototype.submit.call(f);return}
   b.disabled=false;b.textContent='שליחה';
 });
 /* router */
@@ -448,7 +448,7 @@ const simIsOpen=()=>!!document.querySelector('#simFull.s-open2'),simToggle=()=>{
 function closePost(){const r=simBack;simBack=false;location.hash=lastView;if(r&&!simIsOpen())simToggle()}
 function route(){
   const h=location.hash.slice(1);let v='home';
-  if(h==='calculator'||h==='articles'||h==='about'||h==='contact')v=h;else if(/^post-\d+$/.test(h))v='post';
+  if(h==='calculator'||h==='articles'||h==='about'||h==='contact')v=h;else if(h==='contact-sent'){v='contact';const s=document.getElementById('cStat');s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'}else if(/^post-\d+$/.test(h))v='post';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.getElementById('v-home-hero').style.display=v==='home'?'':'none';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(v==='home'?'':v==='post'?'articles':v)));
