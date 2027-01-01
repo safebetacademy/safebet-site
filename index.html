@@ -331,7 +331,7 @@ render([]);load();setInterval(load,60000);
 .cform textarea{resize:vertical}.cform input[dir=ltr]{text-align:left}
 .cform input:focus,.cform textarea:focus{outline:3px solid var(--y);border-color:var(--deep)}
 .cform button{align-self:flex-start;margin-top:16px;background:var(--y);color:var(--deep);border:0;border-radius:14px;padding:13px 38px;font-weight:900;font-size:18px;cursor:pointer}.cform button:disabled{opacity:.6;cursor:wait}
-.cstat{margin:10px 0 0;font-weight:700}.cstat:empty{display:none}.cstat.ok{color:#1B7F3B}.cstat.bad{color:#B3261E}
+.cstat{margin:10px 0 0;font-weight:700}.cstat:empty{display:none}.cways{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.cways a{background:var(--deep);color:#fff;text-decoration:none;border-radius:12px;padding:12px 20px}.cstat.ok{color:#1B7F3B}.cstat.bad{color:#B3261E}
 .cnote{color:var(--mute);font-size:14px;margin:10px 0 0}
 .abh{font-size:26px;margin:30px 0 8px}
 .abg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px}
@@ -381,15 +381,14 @@ render([]);load();setInterval(load,60000);
 <h2>צור קשר</h2>
 <p class="lead">שאלה, הערה או רעיון לנושא הבא? כתבו לנו.</p>
 <p>במייל: <a class="cmail" href="mailto:safetobet@gmail.com" dir="ltr">safetobet@gmail.com</a></p>
-<form id="cform" class="cform" action="https://formsubmit.co/safetobet@gmail.com" method="POST">
+<form id="cform" class="cform">
 <label for="cName">שם</label><input id="cName" name="name" autocomplete="name" maxlength="80" required>
 <label for="cEmail">המייל שלכם</label><input id="cEmail" name="email" type="email" autocomplete="email" maxlength="120" dir="ltr" required>
 <label for="cMsg">ההודעה</label><textarea id="cMsg" name="message" rows="6" maxlength="3000" required></textarea>
-<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-<input type="hidden" name="_subject" value="פנייה חדשה מהאתר Safe Bet"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://safebet.co.il/#contact-sent">
+<input type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 <button type="submit" id="cBtn">שליחה</button>
 <p id="cStat" class="cstat" role="status" aria-live="polite"></p>
-<p class="cnote">הפרטים משמשים רק כדי לענות לפנייה, ונשלחים אלינו למייל דרך שירות חיצוני (FormSubmit). אנחנו לא נותנים המלצות הימור, גם לא במייל.</p>
+<p class="cnote">הפרטים משמשים רק כדי לענות לפנייה. ההודעה נשלחת מהמייל שלכם. אנחנו לא נותנים המלצות הימור, גם לא במייל.</p>
 </form>
 </div></section>
 </div>
@@ -459,13 +458,17 @@ document.getElementById('accN').addEventListener('input',acc);
 bind('h');bind('f');
 
 /* contact form */
+const W3KEY='';
 document.getElementById('cform').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,b=document.getElementById('cBtn'),s=document.getElementById('cStat');
-  const fail=(m,c)=>{s.className='cstat bad';s.innerHTML=(/activat/i.test(m||'')?'הטופס עוד לא הופעל: מחכים לאישור בעל האתר במייל. ':'ההודעה לא נשלחה'+(c?' (קוד '+c+')':'')+'. ')+'אפשר לכתוב לנו ישירות: <a class="cmail" href="mailto:safetobet@gmail.com" dir="ltr">safetobet@gmail.com</a>'};
+  e.preventDefault();const f=e.target,b=document.getElementById('cBtn'),s=document.getElementById('cStat'),d=new FormData(f);
+  const byMail=t=>{const su='פנייה מהאתר Safe Bet',bo=`${d.get('message')}\n\nשם: ${d.get('name')}\nמייל: ${d.get('email')}`,q=encodeURIComponent;
+    s.className='cstat';s.innerHTML=`${t}<span class="cways"><a target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=safetobet@gmail.com&su=${q(su)}&body=${q(bo)}">פתיחה ב-Gmail</a><a href="mailto:safetobet@gmail.com?subject=${q(su)}&body=${q(bo)}">אפליקציית המייל</a></span>`};
+  if(d.get('botcheck'))return;
+  if(!W3KEY){byMail('ההודעה מוכנה. בחרו איך לשלוח אותה:');return}
   b.disabled=true;b.textContent='שולח...';s.className='cstat';s.textContent='';
-  try{const r=await fetch('https://formsubmit.co/ajax/safetobet@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
-    const j=await r.json();if(r.ok&&String(j.success)==='true'){f.reset();s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'}else fail(String(j.message||''),r.status);
-  }catch(x){s.textContent='מעבירים אתכם לדף השליחה...';HTMLFormElement.prototype.submit.call(f);return}
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3KEY,subject:'פנייה חדשה מהאתר Safe Bet',from_name:'Safe Bet',name:d.get('name'),email:d.get('email'),message:d.get('message')})});
+    const j=await r.json();if(!(r.ok&&j.success))throw 0;f.reset();s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'
+  }catch(x){byMail('ההודעה לא נשלחה. אפשר לשלוח אותה ישירות:')}
   b.disabled=false;b.textContent='שליחה';
 });
 /* more calculators */
@@ -492,7 +495,7 @@ const simIsOpen=()=>!!document.querySelector('#simFull.s-open2'),simToggle=()=>{
 function closePost(){const r=simBack;simBack=false;location.hash=lastView;if(r&&!simIsOpen())simToggle()}
 function route(){
   const h=location.hash.slice(1);let v='home';
-  if(h==='calculator'||h==='articles'||h==='about'||h==='contact')v=h;else if(h==='contact-sent'){v='contact';const s=document.getElementById('cStat');s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'}else if(/^post-\d+$/.test(h))v='post';
+  if(h==='calculator'||h==='articles'||h==='about'||h==='contact')v=h;else if(/^post-\d+$/.test(h))v='post';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.getElementById('v-home-hero').style.display=v==='home'?'':'none';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(v==='home'?'':v==='post'?'articles':v)));
