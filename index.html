@@ -435,11 +435,11 @@ bind('h');bind('f');
 /* contact form */
 document.getElementById('cform').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,b=document.getElementById('cBtn'),s=document.getElementById('cStat');
-  const fail=()=>{s.className='cstat bad';s.innerHTML='ההודעה לא נשלחה. אפשר לכתוב לנו ישירות: <a class="cmail" href="mailto:safetobet@gmail.com" dir="ltr">safetobet@gmail.com</a>'};
+  const fail=(m,c)=>{s.className='cstat bad';s.innerHTML=(/activat/i.test(m||'')?'הטופס עוד לא הופעל: מחכים לאישור בעל האתר במייל. ':'ההודעה לא נשלחה'+(c?' (קוד '+c+')':'')+'. ')+'אפשר לכתוב לנו ישירות: <a class="cmail" href="mailto:safetobet@gmail.com" dir="ltr">safetobet@gmail.com</a>'};
   b.disabled=true;b.textContent='שולח...';s.className='cstat';s.textContent='';
   try{const r=await fetch('https://formsubmit.co/ajax/safetobet@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
-    const j=await r.json();if(r.ok&&String(j.success)==='true'){f.reset();s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'}else fail();
-  }catch(x){fail()}
+    const j=await r.json();if(r.ok&&String(j.success)==='true'){f.reset();s.className='cstat ok';s.textContent='ההודעה נשלחה, תודה! נחזור אליכם במייל.'}else fail(String(j.message||''),r.status);
+  }catch(x){fail('','רשת')}
   b.disabled=false;b.textContent='שליחה';
 });
 /* router */
